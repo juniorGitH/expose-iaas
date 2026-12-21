@@ -1,0 +1,7 @@
+# Règles de firewall IaaS — artefact comparatif SVN
+# Responsabilité client : n'ouvrir que SSH restreint, HTTP et HTTPS.
+
+allow tcp/22 from ADMIN_CIDR
+allow tcp/80 from any
+allow tcp/443 from any
+deny  all
