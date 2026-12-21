@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exposé IaaS — laboratoire démonstratif</title>
+  <style>
+    :root { --bg:#0d1724; --panel:#18283d; --line:#2b415c; --text:#e8eef6; --muted:#9db0c7; --gold:#e0b15a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Segoe UI", Calibri, sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.4rem 4rem; }
+    h1 { font-size: 2.1rem; margin-bottom: 0.4rem; }
+    .gold { color: var(--gold); }
+    p, li { line-height: 1.55; color: var(--muted); }
+    .grid { display:grid; gap:1rem; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); margin-top: 1.5rem; }
+    a.card { display:block; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:1.1rem 1.2rem; color:var(--text); text-decoration:none; }
+    a.card:hover { border-color: var(--gold); }
+    .k { color: var(--gold); font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    code { color: #f3d7a1; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="k">Infrastructure as a Service</p>
+    <h1>Qui patch l’OS de votre cloud&nbsp;?</h1>
+    <p>
+      Laboratoire démonstratif du cahier des charges. Le sujet est l’IaaS&nbsp;:
+      un contrat de responsabilité. Le mini-PaaS et le SaaS CloudCost Lab prouvent
+      la maîtrise&nbsp;; ils restent subordonnés à l’infrastructure.
+    </p>
+    <div class="grid">
+      <a class="card" href="http://localhost:8000"><div class="k">SaaS</div><strong>CloudCost Lab</strong><p>Auth, deux tenants isolés, TCO, inventaire, enquête.</p></a>
+      <a class="card" href="http://localhost:8001"><div class="k">PaaS</div><strong>Mini-PaaS</strong><p>Git → image Docker → URL, env, logs, healthcheck.</p></a>
+      <a class="card" href="http://localhost:3000"><div class="k">Observabilité</div><strong>Grafana</strong><p>CPU, RAM, disponibilité — responsabilité monitoring.</p></a>
+      <a class="card" href="http://localhost:9090"><div class="k">Métriques</div><strong>Prometheus</strong><p>Collecte des healthchecks et de l’hôte.</p></a>
+      <a class="card" href="http://localhost:8000/survey"><div class="k">Enquête</div><strong>Questionnaire</strong><p>Blocs A–E, anonymisé, cible N ≥ 30.</p></a>
+      <a class="card" href="/slides.html"><div class="k">Soutenance</div><strong>Diaporama</strong><p>Fil narratif de l’exposé, centré IaaS.</p></a>
+      <a class="card" href="/sources.html"><div class="k">Données</div><strong>Sources</strong><p>Tarifs publics, BCE, SMIC, NIST, Flexera — relevé du 21 décembre 2026.</p></a>
+    </div>
+    <h2 class="gold" style="margin-top:2.2rem">Couches</h2>
+    <ol>
+      <li>IaaS — compute SSH <code>localhost:2222</code>, volumes, firewall, backup/restore.</li>
+      <li>PaaS — automatisation de build et runtime sur cette IaaS.</li>
+      <li>SaaS — application multi-tenant encore sous notre responsabilité applicative.</li>
+      <li>Méthode — Scrum, Git, SVN comparatif, CI/CD, IaC, Docker.</li>
+    </ol>
+  </main>
+</body>
+</html>

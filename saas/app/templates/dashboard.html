@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="badge">{{ tenant.slug }}</p>
+  <h1>{{ tenant.name }}</h1>
+  <p class="muted">Connecté en tant que {{ user.email }} ({{ user.role }}). Ce SaaS tourne sur notre socle IaaS : OS, Docker, base, proxy, sauvegardes et monitoring restent notre responsabilité.</p>
+</section>
+<div class="grid grid-3">
+  <article class="card"><div class="muted">Coût inventaire / mois</div><div class="kpi">{{ '%.2f'|format(monthly) }} €</div></article>
+  <article class="card"><div class="muted">Ressources du tenant</div><div class="kpi">{{ inventory|length }}</div></article>
+  <article class="card"><div class="muted">Réponses d'enquête</div><div class="kpi">{{ survey_n }}</div></article>
+</div>
+<section class="card" style="margin-top:1rem">
+  <h2>Dernières estimations TCO</h2>
+  {% if estimates %}
+  <table>
+    <tr><th>Scénario</th><th>Taux horaire</th><th>Date</th></tr>
+    {% for e in estimates %}
+    <tr><td>{{ e.scenario_id }}</td><td>{{ e.hourly_rate }} €</td><td>{{ e.created_at }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Aucune estimation encore. Ouvrez le module TCO pour comparer IaaS, PaaS et SaaS.</p>
+  {% endif %}
+</section>
+{% endblock %}

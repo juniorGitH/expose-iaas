@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logs {{ slug }}</title>
+  <link rel="stylesheet" href="{{ base }}/static/app.css">
+</head>
+<body>
+  <main class="wrap">
+    <p><a href="{{ base }}/">← Retour</a></p>
+    <section class="card">
+      <h1>Logs · {{ slug }}</h1>
+      <p>Statut : {{ status }} · Healthcheck : {{ health }}</p>
+      {% if meta.url %}<p>URL : <a href="{{ meta.url }}" target="_blank">{{ meta.url }}</a></p>{% endif %}
+      <pre>{{ logs }}</pre>
+    </section>
+  </main>
+</body>
+</html>

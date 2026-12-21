@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block title %}Isolation tenants{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Preuve d'isolation multi-tenant</h1>
+  <p class="muted">Le tenant courant ne voit que ses ressources. Les autres tenants existent, mais leurs lignes restent inaccessibles.</p>
+</section>
+<section class="card">
+  <p>Tenant actif : <strong>{{ tenant.slug }}</strong></p>
+  <p>Ressources visibles : <strong>{{ own|length }}</strong></p>
+  <p>Ressources appartenant à d'autres tenants (non affichées) : <strong>{{ other_count }}</strong></p>
+  <p class="{% if isolation_ok %}ok{% else %}danger{% endif %}">
+    Isolation {{ 'conforme' if isolation_ok else 'en échec' }}
+  </p>
+  <ul>
+    {% for i in own %}<li>{{ i.name }} — {{ i.notes }}</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

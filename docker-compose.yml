@@ -1,0 +1,172 @@
+name: expose-iaas
+
+networks:
+  edge:
+    name: iaas-edge
+  app:
+    name: iaas-app
+  data:
+    name: iaas-data
+    internal: true
+
+volumes:
+  pgdata:
+  iaas-data:
+  grafana-data:
+  prometheus-data:
+  paas-work:
+
+services:
+  compute-lab:
+    build: ./iaas/lab
+    container_name: iaas-compute-lab
+    hostname: iaas-compute-lab
+    environment:
+      SSH_PASSWORD: ${SSH_PASSWORD:-labssh_change_me}
+    volumes:
+      - iaas-data:/data
+    ports:
+      - "2222:22"
+    networks:
+      - app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "sshd", "-t"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: iaas-postgres
+    environment:
+      POSTGRES_USER: iaas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-iaas_lab_change_me}
+      POSTGRES_DB: cloudcost
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iaas -d cloudcost"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  saas:
+    build: ./saas
+    container_name: iaas-saas
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://iaas:${POSTGRES_PASSWORD:-iaas_lab_change_me}@postgres:5432/cloudcost
+      SESSION_SECRET: ${SESSION_SECRET:-dev_session_secret_change_me}
+      ENVIRONMENT: ${ENVIRONMENT:-lab}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app
+      - data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  paas:
+    build: ./paas
+    container_name: iaas-paas
+    env_file:
+      - .env
+    environment:
+      PAAS_TOKEN: ${PAAS_TOKEN:-paas_lab_token_change_me}
+      DOCKER_NETWORK: iaas-app
+      PAAS_WORK: /work
+      PAAS_SAMPLES: /samples
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./samples:/samples:ro
+      - paas-work:/work
+    networks:
+      - app
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: iaas-caddy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./landing:/srv:ro
+    depends_on:
+      saas:
+        condition: service_healthy
+      paas:
+        condition: service_healthy
+    networks:
+      - edge
+      - app
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: iaas-prometheus
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    networks:
+      - app
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: iaas-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-grafana_change_me}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: http://localhost:3000
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    networks:
+      - app
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: iaas-node-exporter
+    networks:
+      - app
+    restart: unless-stopped
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --path.rootfs=/rootfs
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro

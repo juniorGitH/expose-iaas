@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CloudCost Lab{% endblock %}</title>
+  <link rel="stylesheet" href="{{ base }}/static/app.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">CloudCost <span>Lab</span> · SaaS sur IaaS</div>
+    <nav>
+      {% if user %}
+        <a href="{{ base }}/app">Tableau de bord</a>
+        <a href="{{ base }}/app/tco">TCO</a>
+        <a href="{{ base }}/app/inventory">Inventaire</a>
+        <a href="{{ base }}/app/isolation">Isolation</a>
+        <a href="{{ base }}/app/survey">Enquête</a>
+        <form action="{{ base }}/logout" method="post" style="display:inline">
+          <button class="secondary" type="submit" style="margin:0 0 0 1rem;padding:0.35rem 0.7rem">Déconnexion</button>
+        </form>
+      {% else %}
+        <a href="{{ base }}/">Connexion</a>
+        <a href="{{ base }}/survey">Questionnaire</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap">
+    Preuve SaaS du projet IaaS — authentification, multi-tenant, fonction métier TCO / enquête.
+    Les données d'enquête sont anonymisées.
+  </footer>
+</body>
+</html>
