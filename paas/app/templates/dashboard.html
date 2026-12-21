@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini-PaaS — applications</title>
+  <link rel="stylesheet" href="{{ base }}/static/app.css">
+</head>
+<body>
+  <header>
+    <strong>Mini-PaaS · Git → Docker → URL</strong>
+    <form method="post" action="{{ base }}/logout"><button type="submit">Quitter</button></form>
+  </header>
+  <main class="wrap">
+    <section class="card">
+      <h1>Déployer une application</h1>
+      <p class="muted">La VM, Docker, le réseau et le proxy restent sous responsabilité IaaS. Cette console n'automatise que le cycle build/run.</p>
+      <form method="post" action="{{ base }}/deploy">
+        <label>Nom (slug)</label>
+        <input name="slug" value="hello-iaas" required>
+        <label>Source</label>
+        <input name="source" value="local://hello-iaas" required>
+        <label>Variables d'environnement (KEY=VALUE, une par ligne)</label>
+        <textarea name="env_text" rows="4">APP_NAME=hello-iaas
+APP_MESSAGE=Déployé par le mini-PaaS sur notre IaaS.</textarea>
+        <button type="submit">Construire et publier</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Applications</h2>
+      {% if apps %}
+      <table>
+        <tr><th>Slug</th><th>Statut</th><th>Santé</th><th>URL</th><th></th></tr>
+        {% for app in apps %}
+        <tr>
+          <td>{{ app.slug }}</td>
+          <td>{{ app.status }}</td>
+          <td>{{ app.health }}</td>
+          <td>{% if app.url %}<a href="{{ app.url }}" target="_blank">{{ app.url }}</a>{% endif %}</td>
+          <td>
+            <a href="{{ base }}/apps/{{ app.slug }}/logs">Logs</a>
+            <form method="post" action="{{ base }}/apps/{{ app.slug }}/stop" style="display:inline">
+              <button type="submit">Stop</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+      <p class="muted">Aucune application déployée pour l'instant.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
