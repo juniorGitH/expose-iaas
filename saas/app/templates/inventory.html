@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% block title %}Inventaire{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Inventaire et suivi des coûts</h1>
+  <p class="muted">Responsabilité FinOps côté client IaaS : inventorier, taguer, suivre le coût. Les lignes sont isolées par tenant.</p>
+</section>
+<section class="card">
+  <table>
+    <tr><th>Nom</th><th>Type</th><th>vCPU</th><th>RAM</th><th>Stockage</th><th>€ / mois</th><th>Notes</th></tr>
+    {% for i in items %}
+    <tr>
+      <td>{{ i.name }}</td><td>{{ i.kind }}</td><td>{{ i.vcpu }}</td><td>{{ i.ram_gb }} Go</td>
+      <td>{{ i.storage_gb }} Go</td><td>{{ i.monthly_cost_eur }}</td><td>{{ i.notes }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="card" style="margin-top:1rem">
+  <h2>Ajouter une ressource</h2>
+  <form method="post" action="{{ base }}/app/inventory">
+    <div class="grid grid-2">
+      <div><label>Nom</label><input name="name" required></div>
+      <div><label>Type</label>
+        <select name="kind"><option>compute</option><option>storage</option><option>network</option><option>other</option></select>
+      </div>
+      <div><label>vCPU</label><input type="number" step="0.5" name="vcpu" value="1"></div>
+      <div><label>RAM (Go)</label><input type="number" step="0.5" name="ram_gb" value="2"></div>
+      <div><label>Stockage (Go)</label><input type="number" step="1" name="storage_gb" value="40"></div>
+      <div><label>Coût mensuel (€)</label><input type="number" step="0.1" name="monthly_cost_eur" value="0"></div>
+    </div>
+    <label>Notes</label><textarea name="notes" rows="2"></textarea>
+    <button type="submit">Enregistrer</button>
+  </form>
+</section>
+{% endblock %}

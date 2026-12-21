@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+{% block title %}Estimateur TCO{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Estimateur de TCO IaaS / PaaS / SaaS</h1>
+  <p class="muted">Fonction métier réelle du SaaS. Les prix machine viennent des grilles publiques relevées le 21 décembre 2026. Les heures restent celles du journal de laboratoire.</p>
+</section>
+<section class="card">
+  <form method="post" action="{{ base }}/app/tco">
+    <div class="grid grid-2">
+      <div>
+        <label>Scénario</label>
+        <select name="scenario_id">
+          {% for sid, sc in scenarios.items() %}
+          <option value="{{ sid }}">{{ sid }} — {{ sc.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Taux horaire (€)</label>
+        <input type="number" step="0.01" name="hourly_rate" value="{{ default_rate }}">
+        <p class="muted">Défaut : SMIC brut 12,51 €/h au 1er décembre 2026.</p>
+      </div>
+    </div>
+    <button type="submit">Calculer et enregistrer dans ce tenant</button>
+  </form>
+</section>
+
+{% if result %}
+<section class="card" style="margin-top:1rem">
+  <h2>Résultat {{ result.scenario.id }} — {{ result.scenario.name }}</h2>
+  <p>{{ result.reading }}</p>
+  <p>TCO 12 mois le plus bas dans ce catalogue : <strong>{{ result.cheapest_12_month|upper }}</strong></p>
+  <table>
+    <tr>
+      <th>Modèle</th><th>SKU</th><th>Machine €/mois</th><th>TCO 1 mois</th><th>TCO 12 mois</th><th>Heures ops / mois</th>
+      <th>Time-to-deploy</th><th>Contrôle</th><th>Lock-in</th><th>Domaines RACI</th>
+    </tr>
+    {% for name, m in result.models.items() %}
+    <tr>
+      <td>{{ name|upper }}</td>
+      <td>{{ m.sku }}</td>
+      <td>{{ m.machine_eur_month }}</td>
+      <td>{{ m.tco_1_month_eur }} €</td>
+      <td>{{ m.tco_12_month_eur }} €</td>
+      <td>{{ m.ops_hours_month }} h</td>
+      <td>{{ m.time_to_first_deploy_min }} min</td>
+      <td>{{ m.control_score }}/10</td>
+      <td>{{ m.lockin_score }}/10</td>
+      <td>{{ m.raci_domains }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<section class="card" style="margin-top:1rem">
+  <h2>Aperçu des trois scénarios (taux {{ default_rate }} €/h)</h2>
+  {% for est in preview %}
+    <h3>{{ est.scenario.id }} — {{ est.scenario.name }}</h3>
+    <table>
+      <tr><th>Modèle</th><th>SKU public</th><th>Machine €/mois</th><th>TCO 12 mois</th><th>Contrôle</th><th>Responsabilité</th></tr>
+      {% for name, m in est.models.items() %}
+      <tr>
+        <td>{{ name|upper }}</td>
+        <td>{{ m.sku }}</td>
+        <td>{{ m.machine_eur_month }}</td>
+        <td>{{ m.tco_12_month_eur }} €</td>
+        <td>{{ m.control_score }}/10</td>
+        <td>{{ m.raci_domains }} domaines</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="muted">
+      IaaS de repli AWS (compute seul, converti BCE) :
+      {{ est.models.iaas.aws_sku }} ≈ {{ est.models.iaas.aws_eur_month }} €/mois.
+      CX Hetzner publié mais indisponible :
+      {{ est.models.iaas.unavailable_sku }} {{ est.models.iaas.unavailable_eur_month }} €/mois.
+    </p>
+  {% endfor %}
+</section>
+
+<section class="card" style="margin-top:1rem">
+  <h2>Sources consultées le 21 décembre 2026</h2>
+  <ul>
+    {% for src in sources %}
+    <li><a href="{{ src.url }}" target="_blank" rel="noopener">{{ src.label }}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="muted">Bibliographie complète : <code>docs/sources.md</code> dans le dépôt du projet.</p>
+</section>
+{% endblock %}
