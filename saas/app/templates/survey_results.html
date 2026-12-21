@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}Résultats d'enquête{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Analyse d'enquête</h1>
+  <p class="muted">N hors prétest = {{ stats.n }} (cible ≥ 30). Prétests exclus : {{ n_pretest }}. Total brut : {{ n_total }}.</p>
+</section>
+<div class="grid grid-3">
+  <article class="card"><div class="muted">Littératie moyenne / 5</div><div class="kpi">{{ stats.literacy_mean }}</div></article>
+  <article class="card"><div class="muted">Familiarité cloud moyenne</div><div class="kpi">{{ stats.fam_cloud_mean }}</div></article>
+  <article class="card"><div class="muted">Cible N≥30</div><div class="kpi">{% if stats.meets_target %}oui{% else %}non{% endif %}</div></article>
+</div>
+<section class="card" style="margin-top:1rem">
+  <h2>Usage dominant</h2>
+  <table>
+    <tr><th>Modèle</th><th>Effectif</th></tr>
+    {% for k, v in stats.dominant_model.items() %}
+    <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="card" style="margin-top:1rem">
+  <h2>Freins</h2>
+  <table>
+    <tr><th>Frein</th><th>Citations</th></tr>
+    {% for k, v in stats.brakes.items() %}
+    <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="card" style="margin-top:1rem">
+  <h2>Khi-deux : modèle dominant × littératie</h2>
+  {% if stats.chi2_model_vs_literacy.ok %}
+    <p>χ² = {{ stats.chi2_model_vs_literacy.chi2 }}, ddl = {{ stats.chi2_model_vs_literacy.df }},
+       p ≈ {{ stats.chi2_model_vs_literacy.p_value }},
+       approx. valide : {{ stats.chi2_model_vs_literacy.valid_approx }}</p>
+  {% else %}
+    <p class="muted">Effectif insuffisant pour le test.</p>
+  {% endif %}
+  <p>{{ stats.h3_reading }}</p>
+</section>
+{% endblock %}

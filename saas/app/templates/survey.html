@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% block title %}Enquête cloud{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Enquête anonymisée — usages IaaS / PaaS / SaaS</h1>
+  <p class="muted">Aucun nom ni email n'est collecté. Cible N ≥ 30. Prétest possible.</p>
+</section>
+{% if submitted %}
+<section class="card">
+  <h2>Merci</h2>
+  <p>Réponse enregistrée sous l'identifiant anonyme <code>{{ anonymous_id }}</code>.</p>
+  <p><a href="{{ base }}/survey">Soumettre une autre réponse</a></p>
+</section>
+{% else %}
+<form method="post" action="{{ base }}/survey" class="card">
+  <h2>Bloc A — Profil</h2>
+  <label>Tranche d'âge</label>
+  <select name="age"><option>moins de 18</option><option selected>18-21</option><option>22-25</option><option>26 et plus</option></select>
+  <label>Filière</label>
+  <input name="filiere" placeholder="Informatique, réseaux, mixte…">
+  <label>Année</label>
+  <select name="annee"><option>L1</option><option>L2</option><option selected>L3</option><option>M1</option><option>M2</option><option>Autre</option></select>
+  <label>Expérience de stage</label>
+  <select name="stage"><option value="non">Non</option><option value="oui">Oui</option></select>
+  <label>Familiarité Git (1-5)</label><input type="number" min="1" max="5" name="fam_git" value="3">
+  <label>Familiarité Docker (1-5)</label><input type="number" min="1" max="5" name="fam_docker" value="2">
+  <label>Familiarité cloud (1-5)</label><input type="number" min="1" max="5" name="fam_cloud" value="3">
+
+  <h2>Bloc B — Usage</h2>
+  <p class="muted">Services déjà utilisés</p>
+  <div class="checks">
+    {% for sid, label, family in services %}
+    <label><input type="checkbox" name="services" value="{{ sid }}"> {{ label }} <span class="badge">{{ family }}</span></label>
+    {% endfor %}
+  </div>
+  <label>Fréquence</label>
+  <select name="frequence"><option>jamais</option><option>rarement</option><option selected>parfois</option><option>souvent</option></select>
+  <label>Contexte</label>
+  <select name="contexte"><option>cours</option><option>personnel</option><option>stage</option><option>plusieurs</option></select>
+
+  <h2>Bloc C — Motifs et freins</h2>
+  <p class="muted">Critères de choix (cochez par ordre d'importance perçue)</p>
+  <div class="checks">
+    {% for c in ["prix", "simplicite", "controle", "rapidite", "apprentissage", "contrainte_ecole"] %}
+    <label><input type="checkbox" name="criteria" value="{{ c }}"> {{ c }}</label>
+    {% endfor %}
+  </div>
+  <p class="muted">Freins</p>
+  <div class="checks">
+    {% for bid, label in brakes %}
+    <label><input type="checkbox" name="brakes" value="{{ bid }}"> {{ label }}</label>
+    {% endfor %}
+  </div>
+
+  <h2>Bloc D — Connaissance</h2>
+  {% for item in literacy %}
+    <p>{{ item.text }}</p>
+    <label><input type="radio" name="{{ item.id }}" value="true" required> Vrai</label>
+    <label><input type="radio" name="{{ item.id }}" value="false"> Faux</label>
+  {% endfor %}
+
+  <h2>Bloc E — Ouvert</h2>
+  <label>Définissez avec vos mots la différence IaaS / PaaS / SaaS</label>
+  <textarea name="open_diff" rows="3"></textarea>
+  <label>Qu'est-ce qui vous freine à gérer vous-même une IaaS ?</label>
+  <textarea name="open_brake" rows="3"></textarea>
+  <label><input type="checkbox" name="is_pretest" value="1"> Ceci est une réponse de prétest</label>
+  <button type="submit">Envoyer anonymement</button>
+</form>
+{% endif %}
+{% endblock %}
