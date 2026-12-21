@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exposé IaaS — diaporama</title>
+  <style>
+    :root { --bg:#0d1724; --panel:#18283d; --line:#2b415c; --text:#e8eef6; --muted:#9db0c7; --gold:#e0b15a; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:"Segoe UI", Calibri, sans-serif; }
+    .slide { display:none; min-height:100%; padding: 4.5rem 7vw 5rem; }
+    .slide.active { display:block; }
+    .k { color:var(--gold); letter-spacing:.12em; text-transform:uppercase; font-size:.82rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin:.4rem 0 1rem; line-height:1.15; }
+    h2 { font-size: 1.8rem; margin:.2rem 0 1rem; }
+    p, li { color:var(--muted); line-height:1.55; font-size:1.15rem; }
+    strong { color:var(--text); }
+    table { width:100%; border-collapse:collapse; margin-top:1rem; }
+    th, td { border-bottom:1px solid var(--line); text-align:left; padding:.55rem .4rem; color:var(--muted); }
+    th { color:var(--gold); font-weight:600; }
+    .bar { position:fixed; left:0; right:0; bottom:0; display:flex; justify-content:space-between; padding:.8rem 1.2rem; background:rgba(13,23,36,.92); border-top:1px solid var(--line); color:var(--muted); }
+    a { color:var(--gold); }
+  </style>
+</head>
+<body>
+  <section class="slide active">
+    <p class="k">Infrastructure as a Service</p>
+    <h1>Qui patch l’OS de votre cloud&nbsp;?</h1>
+    <p>L’IaaS n’est pas un catalogue de machines. C’est un <strong>contrat de responsabilité</strong>.</p>
+    <p>Mini-PaaS et SaaS servent de preuves. Le sujet reste l’IaaS.</p>
+  </section>
+
+  <section class="slide">
+    <p class="k">Définition</p>
+    <h2>NIST SP 800-145</h2>
+    <p>L’IaaS fournit calcul, stockage et réseau virtualisés. Le client garde le système d’exploitation, le runtime, le middleware et l’application.</p>
+    <p>PaaS et SaaS déplacent une partie de cette charge vers le fournisseur. Ils reposent toujours sur une infrastructure.</p>
+  </section>
+
+  <section class="slide">
+    <p class="k">Importance</p>
+    <h2>Pourquoi l’IaaS compte</h2>
+    <ul>
+      <li>Fondation : tout PaaS et tout SaaS reposent sur de l’infrastructure.</li>
+      <li>Contrôle : OS, réseau, runtime, politique de sécurité fine.</li>
+      <li>Responsabilité consciente : savoir ce qui est patché, sauvegardé, exposé.</li>
+      <li>Portabilité et réduction du lock-in, surtout avec IaC et conteneurs.</li>
+      <li>Compétence d’ingénieur : diagnostiquer au-delà du support managé.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="k">Cœur du sujet</p>
+    <h2>Cartographie des responsabilités</h2>
+    <table>
+      <tr><th>Domaine</th><th>Provider</th><th>Client IaaS</th></tr>
+      <tr><td>Physique</td><td>Datacenter</td><td>— (sauf on-prem)</td></tr>
+      <tr><td>OS / SSH</td><td>Image éventuelle</td><td>Patchs, comptes, durcissement</td></tr>
+      <tr><td>Réseau</td><td>Sous-jacent</td><td>Firewall, DNS, TLS</td></tr>
+      <tr><td>Runtime</td><td>—</td><td>Docker, proxy, SGBD</td></tr>
+      <tr><td>Observabilité</td><td>Hyperviseur limité</td><td>Monitoring, logs, alerting</td></tr>
+      <tr><td>Continuité</td><td>SLA infra</td><td>Backup, restore testé</td></tr>
+      <tr><td>FinOps</td><td>Facture brute</td><td>Budget, TCO humain</td></tr>
+    </table>
+    <p>Matrice complète : L2 RACI.</p>
+  </section>
+
+  <section class="slide">
+    <p class="k">Méthode</p>
+    <h2>Industrialiser sans abolir</h2>
+    <ul>
+      <li>Scrum : backlog IaaS d’abord, DoD = PR + CI + doc + métrique.</li>
+      <li>Git/GitHub : flux principal. SVN : comparaison centralisé / distribué.</li>
+      <li>IaC Terraform/Ansible, CI GitHub Actions, Docker, virtualisation.</li>
+      <li>H4 : ces outils rendent la responsabilité gouvernable. Ils ne la suppriment pas.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="k">Démonstrateur</p>
+    <h2>Trois couches, un sujet</h2>
+    <ol>
+      <li><strong>IaaS</strong> — compute SSH, volumes, réseau, restore, Grafana.</li>
+      <li><strong>PaaS</strong> — Git → Docker → URL, env, logs, healthcheck.</li>
+      <li><strong>SaaS</strong> — CloudCost Lab, auth, deux tenants isolés, TCO.</li>
+    </ol>
+    <p>Lab : <a href="http://localhost:8080">localhost:8080</a> · SaaS :8000 · PaaS :8001</p>
+  </section>
+
+  <section class="slide">
+    <p class="k">Données</p>
+    <h2>Coûts, charge humaine, enquête</h2>
+    <p>H1 : l’IaaS augmente le contrôle et la charge opérationnelle.</p>
+    <p>Comparatif S1–S3 au 21 décembre 2026 : Hetzner CPX 16,99 / 30,49 / 59,49 € HT ; Render, GitHub, Notion convertis BCE 1,0707 ; SMIC 12,51 €/h.</p>
+    <p>TCO 12 mois le plus bas : S1 SaaS 18,77 € ; S2 PaaS 1 583,16 € ; S3 PaaS 2 942,04 €. L’IaaS n’est pas toujours moins chère une fois le temps humain inclus.</p>
+    <p>H3 : en population étudiante, le frein dominant attendu est la responsabilité perçue. Jeu démo N=36 ≠ enquête de classe. Flexera 2026 N=753 : hybride 73 %, gaspillage IaaS/PaaS 29 %.</p>
+    <p>Sources : <a href="/sources.html">localhost:8080/sources.html</a></p>
+  </section>
+
+  <section class="slide">
+    <p class="k">Discussion</p>
+    <h2>Quand rester sur IaaS&nbsp;?</h2>
+    <p>Quand le contrôle, la portabilité, la souveraineté, l’apprentissage ou la construction de plateforme priment.</p>
+    <p>PaaS et SaaS restent rationnels si le time-to-market et la réduction de responsabilité dominent.</p>
+    <p>Contrepoints : coût humain, free tiers, vitesse SaaS, risque d’une IaaS mal opérée.</p>
+  </section>
+
+  <section class="slide">
+    <p class="k">Clôture</p>
+    <h2>Démo, limites, articles</h2>
+    <ul>
+      <li>Démo : SSH, restore, isolation tenant, déploiement PaaS, Grafana.</li>
+      <li>Limites : lab local, heures à recalibrer, CX Hetzner indisponibles, enquête réelle à collecter.</li>
+      <li>Drafts A/B/C + note IaC/CI-CD prêts pour revue interne.</li>
+    </ul>
+    <p>Questions.</p>
+  </section>
+
+  <div class="bar">
+    <span>Exposé IaaS · responsabilités</span>
+    <span id="pos">1 / 10</span>
+  </div>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    let i = 0;
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle('active', k === i));
+      document.getElementById('pos').textContent = (i + 1) + ' / ' + slides.length;
+    }
+    document.addEventListener('keydown', (e) => {
+      if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    });
+    document.addEventListener('click', () => show(i + 1));
+  </script>
+</body>
+</html>
