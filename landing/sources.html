@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sources — Exposé IaaS</title>
+  <style>
+    :root { --bg:#0d1724; --panel:#18283d; --line:#2b415c; --text:#e8eef6; --muted:#9db0c7; --gold:#e0b15a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Segoe UI", Calibri, sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.4rem 4rem; }
+    h1 { font-size: 2rem; }
+    p, li, td, th { line-height: 1.55; color: var(--muted); }
+    a { color: var(--gold); }
+    table { width:100%; border-collapse:collapse; margin: 1rem 0 1.6rem; }
+    th, td { border-bottom:1px solid var(--line); text-align:left; padding:.5rem .35rem; vertical-align:top; }
+    th { color: var(--gold); }
+    .k { color: var(--gold); letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="k">Données en ligne</p>
+    <h1>Sources du comparatif IaaS / PaaS / SaaS</h1>
+    <p>Relevé du 21 décembre 2026. Les prix machine viennent des grilles publiques. Les heures de setup/ops restent celles du journal de laboratoire. Bibliographie dépôt : <code>docs/sources.md</code>.</p>
+    <p>Change BCE du jour : 1 EUR = 1,0707 USD. Taux humain : SMIC brut 12,51 €/h depuis le 1er décembre 2026.</p>
+
+    <h2>Tarifs du TCO</h2>
+    <table>
+      <tr><th>Usage</th><th>Offre</th><th>Prix TCO</th><th>Source</th></tr>
+      <tr><td>IaaS S1</td><td>Hetzner CPX22</td><td>16,99 € HT/mois</td><td><a href="https://www.hetzner.com/cloud/regular-performance/">Regular Performance</a></td></tr>
+      <tr><td>IaaS S2</td><td>Hetzner CPX32</td><td>30,49 € HT/mois</td><td>même page</td></tr>
+      <tr><td>IaaS S3</td><td>Hetzner CPX42</td><td>59,49 € HT/mois</td><td>même page</td></tr>
+      <tr><td>PaaS S1</td><td>Render Hobby + Starter 7 USD</td><td>6,54 €</td><td><a href="https://render.com/pricing">render.com/pricing</a></td></tr>
+      <tr><td>PaaS S2</td><td>Render Pro 25 + 85 USD</td><td>102,74 €</td><td>même page</td></tr>
+      <tr><td>PaaS S3</td><td>Render Pro 25 + 175 USD</td><td>186,79 €</td><td>même page</td></tr>
+      <tr><td>SaaS S1</td><td>GitHub Free + Notion Free</td><td>0 €</td><td><a href="https://github.com/pricing">GitHub</a> · <a href="https://www.notion.com/pricing">Notion</a></td></tr>
+      <tr><td>SaaS S2</td><td>10 × (4 + 10) USD</td><td>130,76 €</td><td>mêmes pages</td></tr>
+      <tr><td>SaaS S3</td><td>40 × 14 USD</td><td>523,02 €</td><td>mêmes pages</td></tr>
+    </table>
+
+    <h2>Références publiées, hors facture TCO</h2>
+    <ul>
+      <li>Hetzner CX23 / CX33 / CX43 : 5,99 / 8,99 / 16,49 € HT, marquées indisponibles — <a href="https://www.hetzner.com/cloud/cost-optimized/">Cost-Optimized</a></li>
+      <li>AWS Paris Linux compute seul : t3.medium 0,0472 USD/h, t3.xlarge 0,1888 USD/h, t3.2xlarge 0,3776 USD/h — <a href="https://aws.amazon.com/ec2/pricing/on-demand/">EC2 On-Demand</a></li>
+      <li>BCE : <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">taux de référence du 21 décembre 2026</a></li>
+      <li>SMIC : <a href="https://travail-emploi.gouv.fr/le-smic-salaire-minimum-de-croissance">ministère du Travail</a></li>
+    </ul>
+
+    <h2>Définitions et contexte</h2>
+    <ul>
+      <li>NIST SP 800-145 — <a href="https://csrc.nist.gov/pubs/sp/800/145/final">CSRC</a></li>
+      <li>FinOps Foundation — <a href="https://www.finops.org/introduction/what-is-finops/">What is FinOps?</a></li>
+      <li>Flexera 2026 State of the Cloud, N=753, hybride 73 %, gaspillage IaaS/PaaS 29 % — <a href="https://resources.flexera.com/web/pdf/Flexera-State-of-the-Cloud-Report-2026.pdf">PDF</a></li>
+      <li>TAM2 DOI <a href="https://doi.org/10.1287/mnsc.46.2.186.11926">10.1287/mnsc.46.2.186.11926</a></li>
+      <li>UTAUT DOI <a href="https://doi.org/10.2307/30036540">10.2307/30036540</a></li>
+    </ul>
+    <p>Le jeu d’enquête démo N=36 est synthétique. Il ne remplace ni Flexera ni une collecte de classe N ≥ 30.</p>
+    <p><a href="/">Retour au portail</a></p>
+  </main>
+</body>
+</html>
