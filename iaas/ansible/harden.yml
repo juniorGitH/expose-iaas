@@ -1,0 +1,74 @@
+---
+- name: Durcissement IaaS — responsabilité OS, SSH, firewall, backups
+  hosts: iaas_lab
+  become: true
+  vars:
+    iaas_user: iaas
+  tasks:
+    - name: Mettre à jour le cache apt et les paquets de sécurité
+      apt:
+        update_cache: true
+        upgrade: dist
+        cache_valid_time: 3600
+
+    - name: Installer les outils de responsabilité client
+      apt:
+        name:
+          - ufw
+          - fail2ban
+          - unattended-upgrades
+          - curl
+          - ca-certificates
+          - rsync
+        state: present
+
+    - name: Durcir sshd
+      copy:
+        dest: /etc/ssh/sshd_config.d/99-iaas-lab.conf
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication yes
+          MaxAuthTries 3
+          X11Forwarding no
+          AllowUsers iaas
+      notify: reload ssh
+
+    - name: Pare-feu — deny incoming, allow SSH
+      ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+
+    - name: Activer UFW
+      ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
+
+    - name: Activer fail2ban
+      service:
+        name: fail2ban
+        state: started
+        enabled: true
+
+    - name: Répertoire de sauvegarde persistant
+      file:
+        path: /data/backups
+        state: directory
+        owner: iaas
+        group: iaas
+        mode: "0750"
+
+    - name: Marqueur de responsabilité IaaS
+      copy:
+        dest: /etc/iaas-responsibility.txt
+        content: |
+          Cette machine est une IaaS de laboratoire.
+          Le client assume : OS, patchs, SSH, firewall, Docker, backup, monitoring, FinOps.
+        mode: "0644"
+
+  handlers:
+    - name: reload ssh
+      service:
+        name: ssh
+        state: reloaded
